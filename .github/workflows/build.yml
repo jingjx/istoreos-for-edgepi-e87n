@@ -250,6 +250,21 @@ jobs:
           echo "=== kernel tree: $(basename $(dirname "$KCFG" 2>/dev/null)) ==="
           if [ -n "$KCFG" ]; then
             grep -E '^CONFIG_(STAGING|FB|FB_DEVICE|FB_TFT|FB_TFT_NV3007|SPI|GPIOLIB)=' "$KCFG" || true
+            
+            echo "=== Honk BPF kernel config ==="
+            grep -E '^CONFIG_(BPF|BPF_SYSCALL|BPF_JIT|CGROUP_BPF|NET_SCHED|NET_CLS_ACT|NET_NS)=' "$KCFG" || true
+
+            for option in BPF BPF_SYSCALL BPF_JIT CGROUP_BPF NET_SCHED NET_CLS_ACT NET_NS; do
+              if ! grep -q "^CONFIG_${option}=y$" "$KCFG"; then
+                echo "FATAL: CONFIG_${option} is not enabled"
+                exit 1
+              fi
+            done
+
+            echo "HONK BPF KERNEL CONFIG OK"
+            
+            
+            
             echo "=== hard gate: NV3007 must be enabled and compiled ==="
             NVCFG=$(grep '^CONFIG_FB_TFT_NV3007=' "$KCFG" | head -1)
             if [ "$NVCFG" = "CONFIG_FB_TFT_NV3007=y" ]; then
