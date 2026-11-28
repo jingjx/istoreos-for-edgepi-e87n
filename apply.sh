@@ -380,7 +380,14 @@ addition = (anchor +
             '\techo "CONFIG_NF_FLOW_TABLE=m" >> $(LINUX_DIR)/.config.set\n' +
             '\techo "CONFIG_NF_FLOW_TABLE_INET=m" >> $(LINUX_DIR)/.config.set\n' +
             '\techo "CONFIG_NF_FLOW_TABLE_NETLINK=m" >> $(LINUX_DIR)/.config.set\n' +
-            '\techo "CONFIG_NFT_FLOW_OFFLOAD=m" >> $(LINUX_DIR)/.config.set\n')
+            '\techo "CONFIG_NFT_FLOW_OFFLOAD=m" >> $(LINUX_DIR)/.config.set\n') +
+            '\techo "CONFIG_BPF=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_BPF_SYSCALL=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_BPF_JIT=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_CGROUP_BPF=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_NET_SCHED=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_NET_CLS_ACT=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_NET_NS=y" >> $(LINUX_DIR)/.config.set\n'
 s = s.replace(anchor, addition, 1)
 with open(p, 'w') as f:
     f.write(s)
