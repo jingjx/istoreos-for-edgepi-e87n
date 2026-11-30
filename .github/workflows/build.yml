@@ -165,6 +165,12 @@ jobs:
           echo "=== Find GeoIP and GeoSite package definitions ==="
           grep -R -n -E 'define Package/v2ray-(geoip|geosite)' \
             feeds/small --include='Makefile' || true
+            
+          echo "=== v2ray-geodata index mapping ==="
+          grep -n -A 12 -B 3 -E '^Package: v2ray-(geoip|geosite)$' feeds/small.index
+
+          echo "=== feeds install search ==="
+          ./scripts/feeds search -r small v2ray
 
           exit 1
             
