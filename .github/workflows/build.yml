@@ -144,41 +144,26 @@ jobs:
           grep -q '^src-git honk ' feeds.conf.default || \
             echo 'src-git honk https://github.com/kenzok8/openwrt-honk' >> feeds.conf.default
 
-          grep -q '^src-git small ' feeds.conf.default || \
-            echo 'src-git small https://github.com/kenzok8/small' >> feeds.conf.default
-
           ./scripts/feeds update honk
-          ./scripts/feeds update small
-
           ./scripts/feeds install -p honk honk luci-app-honk
-          ./scripts/feeds install -p small v2ray-geoip v2ray-geosite
 
           echo "=== Honk feed package check ==="
 
           for p in \
             package/feeds/honk/honk/Makefile \
-            package/feeds/honk/luci-app-honk/Makefile \
-            package/feeds/small/v2ray-geodata/Makefile; do
+            package/feeds/honk/luci-app-honk/Makefile; do
 
             if [ -f "$p" ]; then
               echo "OK   $p"
             else
               echo "MISS $p"
+              exit 1
             fi
           done
 
           echo "=== Honk installed links ==="
-          ls -la package/feeds/honk/ 2>/dev/null || true
+          ls -la package/feeds/honk/
 
-          echo "=== Small installed links ==="
-          ls -la package/feeds/small/ 2>/dev/null || true
-
-          echo "=== v2ray-geodata Makefile ==="
-          sed -n '1,180p' feeds/small/v2ray-geodata/Makefile
-
-          echo "=== Small feed index ==="
-          grep -E 'v2ray-(geoip|geosite)' feeds/small.index || true
-          
           exit 1
 
       - name: Configure target (EdgePi E87N)
