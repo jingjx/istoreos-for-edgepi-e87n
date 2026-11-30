@@ -159,30 +159,25 @@ jobs:
 
           echo "=== Check geodata package definitions ==="
           grep -n 'BuildPackage' package/feeds/packages/v2ray-geodata/Makefile
+         
 
-            
       - name: Configure target (EdgePi E87N)
         run: |
           cd build/istoreos
           cp ../e87n.config .config
           make defconfig
-          echo "=== Check weechat package dependency ==="
-          grep -R -n -E 'luci-app-weechat|PACKAGE_luci-app-weechat' \
-          feeds package tmp 2>/dev/null | head -80
-          echo "=== Check weechat selection ==="
-          grep '^CONFIG_PACKAGE_luci-app-weechat=' .config || echo "weechat NOT selected"
-          exit 1
-           
+
           echo "=== device symbols after defconfig ==="
           grep -E '^CONFIG_TARGET_mediatek_filogic_DEVICE_' .config || true
+
           echo "=== E87N device check ==="
           if grep -q '^CONFIG_TARGET_mediatek_filogic_DEVICE_edgepi_e87n=y' .config; then
             echo "E87N DEVICE ENABLED"
           else
             echo "FATAL: edgepi_e87n device NOT enabled after defconfig"
-            echo "check apply.sh: filogic.mk TARGET_DEVICES += edgepi_e87n and dts files"
             exit 1
           fi
+
           echo "=== Honk package config check ==="
           for s in honk luci-app-honk v2ray-geoip v2ray-geosite \
                    kmod-sched-core kmod-sched-bpf kmod-veth \
@@ -193,6 +188,17 @@ jobs:
               echo "MISS $s"
             fi
           done
+
+          echo "=== Check kernel BTF build tools ==="
+          command -v pahole || true
+          pahole --version || true
+
+          echo "=== Check kernel config injection ==="
+          grep -nE 'CONFIG_DEBUG_INFO=|CONFIG_DEBUG_INFO_BTF=' ../apply.sh || true
+
+          echo "=== Diagnostic complete: stop before build ==="
+          exit 1
+
                
       - name: Gate - iStoreOS store/wizard must be in the config
         # 25.12 上这些包的依赖被静默丢弃过（defconfig 不报错，固件里就没了商店和向导）。
