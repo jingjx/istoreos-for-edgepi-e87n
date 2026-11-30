@@ -197,7 +197,12 @@ jobs:
           echo "=== existing geodata paths ==="
           find package -maxdepth 4 -iname '*v2ray*geo*' -print
 
+          echo "=== geodata source link ==="
+          ls -l package/feeds/packages/v2ray-geodata
+          readlink -f package/feeds/packages/v2ray-geodata
 
+          echo "=== geodata package definitions ==="
+          grep -n 'BuildPackage' package/feeds/packages/v2ray-geodata/Makefile
 
           exit 1
             
