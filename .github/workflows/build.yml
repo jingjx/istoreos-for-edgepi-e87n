@@ -136,7 +136,7 @@ jobs:
         # 板级 DTS 的 &label 引用/关键节点在 3 秒内查完，避免像 3e1aecb
         # 那样把 nv3007 屏和 pwm pinctrl 删掉后白跑 40 分钟才在 dtc 报错。
         run: sh build/tools/check-dts.sh build/files/target/linux/mediatek/dts
-      
+
       - name: Add Honk feeds
         run: |
           cd build/istoreos
@@ -154,12 +154,26 @@ jobs:
           ./scripts/feeds install -p small v2ray-geodata
 
           echo "=== Honk feed package check ==="
-          test -f package/feeds/honk/honk/Makefile
-          test -f package/feeds/honk/luci-app-honk/Makefile
-          test -f package/feeds/small/v2ray-geodata/Makefile
-          echo "HONK FEEDS OK"          
-          
-      - name: Configure target (EdgePi E87N)
+
+          for p in \
+            package/feeds/honk/honk/Makefile \
+            package/feeds/honk/luci-app-honk/Makefile \
+            package/feeds/small/v2ray-geodata/Makefile; do
+
+            if [ -f "$p" ]; then
+              echo "OK   $p"
+            else
+              echo "MISS $p"
+            fi
+          done
+
+          echo "=== Installed feed directories ==="
+          ls -la package/feeds/honk/ 2>/dev/null || true
+          ls -la package/feeds/small/ 2>/dev/null || true
+
+          exit 1
+
+       - name: Configure target (EdgePi E87N)
         run: |
           cd build/istoreos
           cp ../e87n.config .config
