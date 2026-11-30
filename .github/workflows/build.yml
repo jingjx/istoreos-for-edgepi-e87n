@@ -193,6 +193,24 @@ jobs:
           echo "=== feed index metadata ==="
           grep -n -A 8 -B 2 '^Package: v2ray-geoip$' feeds/small.index
 
+          echo "=== feeds install functions ==="
+          grep -n -E 'sub (install_package|lookup_package|install_src|do_install_src|is_core_src)' scripts/feeds
+
+          echo "=== feeds package lookup logic ==="
+          grep -n -A 45 -B 8 'sub install_package' scripts/feeds
+          grep -n -A 35 -B 8 'sub lookup_package' scripts/feeds
+
+          echo "=== feeds install source logic ==="
+          grep -n -A 35 -B 8 'sub install_src' scripts/feeds
+          grep -n -A 35 -B 8 'sub do_install_src' scripts/feeds
+
+          echo "=== geodata index entries ==="
+          grep -n -A 12 -B 2 '^Package: v2ray-geoip$' feeds/small.index
+          grep -n -A 12 -B 2 '^Package: v2ray-geosite$' feeds/small.index
+
+          echo "=== existing package locations ==="
+          find package -maxdepth 4 -iname '*v2ray*geo*' -print
+
           exit 1
             
       - name: Configure target (EdgePi E87N)
