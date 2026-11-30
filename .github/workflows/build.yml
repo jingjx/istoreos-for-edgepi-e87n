@@ -36,6 +36,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
+          exit 1 
           sudo apt-get install -y build-essential clang flex bison g++ gawk \
             gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
             python3-distutils python3-setuptools rsync unzip zlib1g-dev \
@@ -43,7 +44,6 @@ jobs:
           echo "=== pahole check ==="
           pahole --version
           which pahole
-          exit 1           
           sudo apt-get clean
           ccache --max-size 4G
           ccache --set-config=compression=true
@@ -137,7 +137,31 @@ jobs:
         # 板级 DTS 的 &label 引用/关键节点在 3 秒内查完，避免像 3e1aecb
         # 那样把 nv3007 屏和 pwm pinctrl 删掉后白跑 40 分钟才在 dtc 报错。
         run: sh build/tools/check-dts.sh build/files/target/linux/mediatek/dts
+      
+      - name: Add Honk feeds
+        run: |
+          cd build/istoreos
 
+          grep -q '^src-git honk ' feeds.conf.default || \
+            echo 'src-git honk https://github.com/kenzok8/openwrt-honk' >> feeds.conf.default
+
+          grep -q '^src-git small ' feeds.conf.default || \
+            echo 'src-git small https://github.com/kenzok8/small' >> feeds.conf.default
+
+          ./scripts/feeds update honk
+          ./scripts/feeds update small
+
+          ./scripts/feeds install -p honk honk luci-app-honk
+          ./scripts/feeds install -p small v2ray-geodata
+
+          echo "=== Honk feed package check ==="
+          test -f package/feeds/honk/honk/Makefile
+          test -f package/feeds/honk/luci-app-honk/Makefile
+          test -f package/feeds/small/v2ray-geodata/Makefile
+          echo "HONK FEEDS OK"
+
+          
+          
       - name: Configure target (EdgePi E87N)
         run: |
           cd build/istoreos
@@ -153,6 +177,18 @@ jobs:
             echo "check apply.sh: filogic.mk TARGET_DEVICES += edgepi_e87n and dts files"
             exit 1
           fi
+          echo "=== Honk package config check ==="
+
+          for s in honk luci-app-honk v2ray-geoip v2ray-geosite \
+                   kmod-sched-core kmod-sched-bpf kmod-veth \
+                   kmod-nft-queue; do
+            if grep -q "^CONFIG_PACKAGE_${s}=y" .config; then
+              echo "OK   $s"
+            else
+              echo "MISS $s"
+            fi
+          done
+          exit 1          
 
       - name: Gate - iStoreOS store/wizard must be in the config
         # 25.12 上这些包的依赖被静默丢弃过（defconfig 不报错，固件里就没了商店和向导）。
