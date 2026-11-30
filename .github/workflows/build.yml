@@ -138,6 +138,7 @@ jobs:
         run: sh build/tools/check-dts.sh build/files/target/linux/mediatek/dts
 
       
+     
       - name: Add Honk feeds
         run: |
           cd build/istoreos
@@ -145,66 +146,20 @@ jobs:
           grep -q '^src-git honk ' feeds.conf.default || \
             echo 'src-git honk https://github.com/kenzok8/openwrt-honk' >> feeds.conf.default
 
-          grep -q '^src-git small ' feeds.conf.default || \
-            echo 'src-git small https://github.com/kenzok8/small' >> feeds.conf.default
-
-          ./scripts/feeds update -a
-
+          ./scripts/feeds update honk
           ./scripts/feeds install -a -p honk
-          ./scripts/feeds install -a -p small
 
-          echo "=== Honk package check ==="
-          ls -la package/feeds/honk/
+          echo "=== Check Honk source links ==="
+          ls -l package/feeds/honk/honk
+          ls -l package/feeds/honk/luci-app-honk
 
-          echo "=== Small feed packages ==="
-          ls -la package/feeds/small/ 2>/dev/null || true
-
-          echo "=== Find v2ray-geodata source ==="
-          find feeds/small -maxdepth 2 -iname '*v2ray*' -print
-
-          echo "=== Find GeoIP and GeoSite package definitions ==="
-          grep -R -n -E 'define Package/v2ray-(geoip|geosite)' \
-            feeds/small --include='Makefile' || true
-            
-          echo "=== v2ray-geodata index mapping ==="
-          grep -n -A 12 -B 3 -E '^Package: v2ray-(geoip|geosite)$' feeds/small.index
-
-          echo "=== feeds install search ==="
-          ./scripts/feeds search -r small v2ray
-
-          echo "=== Install GeoIP and GeoSite explicitly ==="
-          ./scripts/feeds install -f -p small v2ray-geoip v2ray-geosite
-
-          echo "=== feeds install functions ==="
-          grep -n -E 'sub (install_package|lookup_package|install_src|do_install_src|is_core_src)' scripts/feeds
-
-          echo "=== install_package ==="
-          grep -n -A 45 -B 8 'sub install_package' scripts/feeds
-
-          echo "=== lookup_package ==="
-          grep -n -A 35 -B 8 'sub lookup_package' scripts/feeds
-
-          echo "=== install_src ==="
-          grep -n -A 35 -B 8 'sub install_src' scripts/feeds
-
-          echo "=== do_install_src ==="
-          grep -n -A 35 -B 8 'sub do_install_src' scripts/feeds
-
-          echo "=== geodata index ==="
-          grep -n -A 12 -B 2 '^Package: v2ray-geoip$' feeds/small.index
-          grep -n -A 12 -B 2 '^Package: v2ray-geosite$' feeds/small.index
-
-          echo "=== existing geodata paths ==="
-          find package -maxdepth 4 -iname '*v2ray*geo*' -print
-
-          echo "=== geodata source link ==="
+          echo "=== Check GeoIP and GeoSite source links ==="
           ls -l package/feeds/packages/v2ray-geodata
           readlink -f package/feeds/packages/v2ray-geodata
 
-          echo "=== geodata package definitions ==="
+          echo "=== Check geodata package definitions ==="
           grep -n 'BuildPackage' package/feeds/packages/v2ray-geodata/Makefile
 
-          exit 1
             
       - name: Configure target (EdgePi E87N)
         run: |
@@ -222,16 +177,16 @@ jobs:
             exit 1
           fi
           echo "=== Honk package config check ==="
-
           for s in honk luci-app-honk v2ray-geoip v2ray-geosite \
                    kmod-sched-core kmod-sched-bpf kmod-veth \
-                   kmod-nft-queue; do
+                   kmod-nft-queue kmod-nfnetlink-queue; do
             if grep -q "^CONFIG_PACKAGE_${s}=y" .config; then
               echo "OK   $s"
             else
               echo "MISS $s"
             fi
           done
+          
           exit 1          
 
       - name: Gate - iStoreOS store/wizard must be in the config
