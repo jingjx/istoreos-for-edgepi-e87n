@@ -387,7 +387,9 @@ addition = anchor + (
             '\techo "CONFIG_CGROUP_BPF=y" >> $(LINUX_DIR)/.config.set\n' +
             '\techo "CONFIG_NET_SCHED=y" >> $(LINUX_DIR)/.config.set\n' +
             '\techo "CONFIG_NET_CLS_ACT=y" >> $(LINUX_DIR)/.config.set\n' +
-            '\techo "CONFIG_NET_NS=y" >> $(LINUX_DIR)/.config.set\n'
+            '\techo "CONFIG_NET_NS=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_DEBUG_INFO=y" >> $(LINUX_DIR)/.config.set\n' +
+            '\techo "CONFIG_DEBUG_INFO_BTF=y" >> $(LINUX_DIR)/.config.set\n'
 )
 s = s.replace(anchor, addition, 1)
 with open(p, 'w') as f:
