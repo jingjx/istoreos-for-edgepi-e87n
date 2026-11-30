@@ -181,7 +181,18 @@ jobs:
           echo "=== Check GeoIP and GeoSite definitions ==="
           grep -E '^define Package/v2ray-(geoip|geosite)' \
            package/feeds/small/v2ray-geodata/Makefile
-          
+          echo "=== feeds script install logic ==="
+          grep -n -A 35 -B 10 'sub install_package' scripts/feeds
+
+          echo "=== core source check ==="
+          grep -n -A 20 -B 5 'sub is_core_src' scripts/feeds
+
+          echo "=== package lookup ==="
+          grep -n -A 25 -B 5 'sub lookup_package' scripts/feeds
+
+          echo "=== feed index metadata ==="
+          grep -n -A 8 -B 2 '^Package: v2ray-geoip$' feeds/small.index
+
           exit 1
             
       - name: Configure target (EdgePi E87N)
