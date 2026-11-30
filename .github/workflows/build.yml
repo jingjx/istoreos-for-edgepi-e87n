@@ -166,10 +166,11 @@ jobs:
           cd build/istoreos
           cp ../e87n.config .config
           make defconfig
-           echo "=== Check weechat package dependency ==="
+          echo "=== Check weechat package dependency ==="
           grep -R -n -E 'luci-app-weechat|PACKAGE_luci-app-weechat' \
           feeds package tmp 2>/dev/null | head -80
-          
+          echo "=== Check weechat selection ==="
+          grep '^CONFIG_PACKAGE_luci-app-weechat=' .config || echo "weechat NOT selected"
           exit 1
            
           echo "=== device symbols after defconfig ==="
