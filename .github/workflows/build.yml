@@ -173,23 +173,14 @@ jobs:
           ./scripts/feeds search -r small v2ray
 
           echo "=== Install GeoIP and GeoSite explicitly ==="
-          ./scripts/feeds install -p small v2ray-geoip v2ray-geosite
+          ./scripts/feeds install -f -p small v2ray-geoip v2ray-geosite
 
-          echo "=== Check geodata link ==="
-          ls -la package/feeds/small/ | grep -E 'v2ray|geo' || true
-
-          echo "=== Check package source link ==="
-          ls -ld package/feeds/small/v2ray-geodata 2>/dev/null || true
-          echo "=== GeoIP source mapping ==="
-          sed -n '2310,2355p' feeds/small.index
-
-          echo "=== Check source Makefile ==="
-          grep -n 'PKG_NAME\|BuildPackage' \
-           feeds/small/v2ray-geodata/Makefile
-
-          echo "=== Check package registration ==="
-          grep -R -n 'v2ray-geodata' \
-           feeds/small.index feeds/small 2>/dev/null | head -30
+          echo "=== Check geodata source link ==="
+          ls -ld package/feeds/small/v2ray-geodata
+ 
+          echo "=== Check GeoIP and GeoSite definitions ==="
+          grep -E '^define Package/v2ray-(geoip|geosite)' \
+           package/feeds/small/v2ray-geodata/Makefile
           
           exit 1
             
