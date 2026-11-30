@@ -173,7 +173,7 @@ jobs:
 
           exit 1
 
-       - name: Configure target (EdgePi E87N)
+      - name: Configure target (EdgePi E87N)
         run: |
           cd build/istoreos
           cp ../e87n.config .config
