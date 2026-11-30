@@ -270,6 +270,12 @@ jobs:
           ccache -s
           echo "=== disk after build ==="
           df -h
+          
+          echo "=== Final kernel BTF config ==="
+
+          KERNEL_DIR="build_dir/target-aarch64_cortex-a53_musl/linux-mediatek_filogic/linux-6.12.112"
+          grep -E '^(CONFIG_DEBUG_KERNEL|CONFIG_DEBUG_INFO=|CONFIG_DEBUG_INFO_DWARF5|CONFIG_DEBUG_INFO_BTF|CONFIG_DEBUG_INFO_SPLIT|CONFIG_DEBUG_INFO_REDUCED|CONFIG_BPF_SYSCALL|CONFIG_GCC_PLUGIN_RANDSTRUCT)=|^# CONFIG_DEBUG_INFO_BTF is not set' "$KERNEL_DIR/.config" || true
+           
           echo "=== Check vmlinux BTF ==="
           find build_dir -type f -name vmlinux \
             -exec sh -c '
