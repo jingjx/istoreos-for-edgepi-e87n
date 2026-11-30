@@ -166,6 +166,12 @@ jobs:
           cd build/istoreos
           cp ../e87n.config .config
           make defconfig
+           echo "=== Check weechat package dependency ==="
+          grep -R -n -E 'luci-app-weechat|PACKAGE_luci-app-weechat' \
+          feeds package tmp 2>/dev/null | head -80
+          
+          exit 1
+           
           echo "=== device symbols after defconfig ==="
           grep -E '^CONFIG_TARGET_mediatek_filogic_DEVICE_' .config || true
           echo "=== E87N device check ==="
@@ -186,9 +192,7 @@ jobs:
               echo "MISS $s"
             fi
           done
-          
-          exit 1          
-
+               
       - name: Gate - iStoreOS store/wizard must be in the config
         # 25.12 上这些包的依赖被静默丢弃过（defconfig 不报错，固件里就没了商店和向导）。
         # 这里硬门禁：配置里没有就让构建失败，别再发布缺功能固件。
