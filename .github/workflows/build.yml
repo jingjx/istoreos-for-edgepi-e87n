@@ -162,7 +162,14 @@ jobs:
 
           echo "=== Geo package definitions ==="
           grep -E '^define Package/v2ray-(geoip|geosite)' \
-            package/feeds/small/v2ray-geodata/Makefile
+          package/feeds/small/v2ray-geodata/Makefile
+           
+          echo "=== Find v2ray-geodata source ==="
+          find feeds/small -maxdepth 2 -iname '*v2ray*' -print
+
+          echo "=== Find GeoIP and GeoSite package definitions ==="
+          grep -R -n -E 'define Package/v2ray-(geoip|geosite)' \
+          feeds/small --include='Makefile' || true
 
           exit 1
 
