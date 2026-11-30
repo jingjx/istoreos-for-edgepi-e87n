@@ -172,6 +172,14 @@ jobs:
           echo "=== feeds install search ==="
           ./scripts/feeds search -r small v2ray
 
+          echo "=== Install GeoIP and GeoSite explicitly ==="
+          ./scripts/feeds install -p small v2ray-geoip v2ray-geosite
+
+          echo "=== Check geodata link ==="
+          ls -la package/feeds/small/ | grep -E 'v2ray|geo' || true
+
+          echo "=== Check package source link ==="
+          ls -ld package/feeds/small/v2ray-geodata 2>/dev/null || true
           exit 1
             
       - name: Configure target (EdgePi E87N)
