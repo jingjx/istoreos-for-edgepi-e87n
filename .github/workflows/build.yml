@@ -156,24 +156,18 @@ jobs:
           echo "=== Honk package check ==="
           ls -la package/feeds/honk/
 
-          echo "=== Small Geo package check ==="
+          echo "=== Small feed packages ==="
           ls -la package/feeds/small/ 2>/dev/null || true
-          test -f package/feeds/small/v2ray-geodata/Makefile
 
-          echo "=== Geo package definitions ==="
-          grep -E '^define Package/v2ray-(geoip|geosite)' \
-          package/feeds/small/v2ray-geodata/Makefile
-           
           echo "=== Find v2ray-geodata source ==="
           find feeds/small -maxdepth 2 -iname '*v2ray*' -print
 
           echo "=== Find GeoIP and GeoSite package definitions ==="
           grep -R -n -E 'define Package/v2ray-(geoip|geosite)' \
-          feeds/small --include='Makefile' || true
+            feeds/small --include='Makefile' || true
 
           exit 1
-
-     
+            
       - name: Configure target (EdgePi E87N)
         run: |
           cd build/istoreos
