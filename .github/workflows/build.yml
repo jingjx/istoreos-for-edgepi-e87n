@@ -137,6 +137,7 @@ jobs:
         # 那样把 nv3007 屏和 pwm pinctrl 删掉后白跑 40 分钟才在 dtc 报错。
         run: sh build/tools/check-dts.sh build/files/target/linux/mediatek/dts
 
+      
       - name: Add Honk feeds
         run: |
           cd build/istoreos
@@ -144,28 +145,28 @@ jobs:
           grep -q '^src-git honk ' feeds.conf.default || \
             echo 'src-git honk https://github.com/kenzok8/openwrt-honk' >> feeds.conf.default
 
-          ./scripts/feeds update honk
-          ./scripts/feeds install -p honk honk luci-app-honk
+          grep -q '^src-git small ' feeds.conf.default || \
+            echo 'src-git small https://github.com/kenzok8/small' >> feeds.conf.default
 
-          echo "=== Honk feed package check ==="
+          ./scripts/feeds update -a
 
-          for p in \
-            package/feeds/honk/honk/Makefile \
-            package/feeds/honk/luci-app-honk/Makefile; do
+          ./scripts/feeds install -a -p honk
+          ./scripts/feeds install -a -p small
 
-            if [ -f "$p" ]; then
-              echo "OK   $p"
-            else
-              echo "MISS $p"
-              exit 1
-            fi
-          done
-
-          echo "=== Honk installed links ==="
+          echo "=== Honk package check ==="
           ls -la package/feeds/honk/
+
+          echo "=== Small Geo package check ==="
+          ls -la package/feeds/small/ 2>/dev/null || true
+          test -f package/feeds/small/v2ray-geodata/Makefile
+
+          echo "=== Geo package definitions ==="
+          grep -E '^define Package/v2ray-(geoip|geosite)' \
+            package/feeds/small/v2ray-geodata/Makefile
 
           exit 1
 
+     
       - name: Configure target (EdgePi E87N)
         run: |
           cd build/istoreos
