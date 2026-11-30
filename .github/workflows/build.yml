@@ -197,8 +197,6 @@ jobs:
           grep -nE 'CONFIG_DEBUG_INFO=|CONFIG_DEBUG_INFO_BTF=' ../apply.sh || true
 
           echo "=== Diagnostic complete: stop before build ==="
-          exit 1
-
                
       - name: Gate - iStoreOS store/wizard must be in the config
         # 25.12 上这些包的依赖被静默丢弃过（defconfig 不报错，固件里就没了商店和向导）。
@@ -254,7 +252,7 @@ jobs:
             echo "pahole NOT INSTALLED"
           fi   
           echo "检查完成，本次仅检查环境，不再编译固件。"
-          exit 1
+
 
       - name: Build firmware
         run: |
@@ -272,6 +270,14 @@ jobs:
           ccache -s
           echo "=== disk after build ==="
           df -h
+          echo "=== Check vmlinux BTF ==="
+          find build_dir -type f -name vmlinux \
+            -exec sh -c '
+              for f do
+                echo "Checking: $f"
+                readelf -SW "$f" | grep -E "\.BTF([[:space:]]|$)" || true
+              done
+            ' sh {} +
 
       - name: Extract build errors (always)
         if: always()
