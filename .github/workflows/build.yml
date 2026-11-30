@@ -151,7 +151,7 @@ jobs:
           ./scripts/feeds update small
 
           ./scripts/feeds install -p honk honk luci-app-honk
-          ./scripts/feeds install -p small v2ray-geodata
+          ./scripts/feeds install -p small v2ray-geoip v2ray-geosite
 
           echo "=== Honk feed package check ==="
 
