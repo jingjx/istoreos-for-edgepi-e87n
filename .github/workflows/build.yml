@@ -167,10 +167,18 @@ jobs:
             fi
           done
 
-          echo "=== Installed feed directories ==="
+          echo "=== Honk installed links ==="
           ls -la package/feeds/honk/ 2>/dev/null || true
+
+          echo "=== Small installed links ==="
           ls -la package/feeds/small/ 2>/dev/null || true
 
+          echo "=== v2ray-geodata Makefile ==="
+          sed -n '1,180p' feeds/small/v2ray-geodata/Makefile
+
+          echo "=== Small feed index ==="
+          grep -E 'v2ray-(geoip|geosite)' feeds/small.index || true
+          
           exit 1
 
       - name: Configure target (EdgePi E87N)
