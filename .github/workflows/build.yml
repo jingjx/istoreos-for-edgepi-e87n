@@ -175,41 +175,29 @@ jobs:
           echo "=== Install GeoIP and GeoSite explicitly ==="
           ./scripts/feeds install -f -p small v2ray-geoip v2ray-geosite
 
-          echo "=== Check geodata source link ==="
-          ls -ld package/feeds/small/v2ray-geodata
- 
-          echo "=== Check GeoIP and GeoSite definitions ==="
-          grep -E '^define Package/v2ray-(geoip|geosite)' \
-           package/feeds/small/v2ray-geodata/Makefile
-          echo "=== feeds script install logic ==="
-          grep -n -A 35 -B 10 'sub install_package' scripts/feeds
-
-          echo "=== core source check ==="
-          grep -n -A 20 -B 5 'sub is_core_src' scripts/feeds
-
-          echo "=== package lookup ==="
-          grep -n -A 25 -B 5 'sub lookup_package' scripts/feeds
-
-          echo "=== feed index metadata ==="
-          grep -n -A 8 -B 2 '^Package: v2ray-geoip$' feeds/small.index
-
           echo "=== feeds install functions ==="
           grep -n -E 'sub (install_package|lookup_package|install_src|do_install_src|is_core_src)' scripts/feeds
 
-          echo "=== feeds package lookup logic ==="
+          echo "=== install_package ==="
           grep -n -A 45 -B 8 'sub install_package' scripts/feeds
+
+          echo "=== lookup_package ==="
           grep -n -A 35 -B 8 'sub lookup_package' scripts/feeds
 
-          echo "=== feeds install source logic ==="
+          echo "=== install_src ==="
           grep -n -A 35 -B 8 'sub install_src' scripts/feeds
+
+          echo "=== do_install_src ==="
           grep -n -A 35 -B 8 'sub do_install_src' scripts/feeds
 
-          echo "=== geodata index entries ==="
+          echo "=== geodata index ==="
           grep -n -A 12 -B 2 '^Package: v2ray-geoip$' feeds/small.index
           grep -n -A 12 -B 2 '^Package: v2ray-geosite$' feeds/small.index
 
-          echo "=== existing package locations ==="
+          echo "=== existing geodata paths ==="
           find package -maxdepth 4 -iname '*v2ray*geo*' -print
+
+
 
           exit 1
             
