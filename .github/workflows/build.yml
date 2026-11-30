@@ -180,6 +180,17 @@ jobs:
 
           echo "=== Check package source link ==="
           ls -ld package/feeds/small/v2ray-geodata 2>/dev/null || true
+          echo "=== GeoIP source mapping ==="
+          sed -n '2310,2355p' feeds/small.index
+
+          echo "=== Check source Makefile ==="
+          grep -n 'PKG_NAME\|BuildPackage' \
+           feeds/small/v2ray-geodata/Makefile
+
+          echo "=== Check package registration ==="
+          grep -R -n 'v2ray-geodata' \
+           feeds/small.index feeds/small 2>/dev/null | head -30
+          
           exit 1
             
       - name: Configure target (EdgePi E87N)
