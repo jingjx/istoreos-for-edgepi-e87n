@@ -256,7 +256,7 @@ jobs:
           fi   
           echo "检查完成，本次仅检查环境，不再编译固件。"
 
-          exit 1
+         
       - name: Build firmware
         run: |
           set -o pipefail
