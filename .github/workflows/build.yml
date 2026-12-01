@@ -166,6 +166,9 @@ jobs:
           cd build/istoreos
           cp ../e87n.config .config
           make defconfig
+          echo "=== BTF config after defconfig ==="
+          grep -E '^CONFIG_KERNEL_DEBUG_INFO(=|_BTF=|_REDUCED=)|^# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set' .config || true
+
 
           echo "=== device symbols after defconfig ==="
           grep -E '^CONFIG_TARGET_mediatek_filogic_DEVICE_' .config || true
@@ -253,7 +256,7 @@ jobs:
           fi   
           echo "检查完成，本次仅检查环境，不再编译固件。"
 
-
+          exit 1
       - name: Build firmware
         run: |
           set -o pipefail
