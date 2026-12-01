@@ -255,6 +255,7 @@ jobs:
             echo "pahole NOT INSTALLED"
           fi   
           echo "检查完成，本次仅检查环境，不再编译固件。"
+          
 
          
       - name: Build firmware
@@ -288,6 +289,15 @@ jobs:
               done
             ' sh {} +
 
+      - name: Inspect kernel and kmod APK paths
+        if: success()
+        run: |
+          cd build/istoreos
+          echo "=== Kernel APK ==="
+          find bin -name 'kernel-6.12.*.apk' -print
+          echo "=== kmod APK ==="
+          find bin -name 'kmod-*.apk' -print
+          
       - name: Extract build errors (always)
         if: always()
         run: |
