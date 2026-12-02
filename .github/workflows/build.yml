@@ -289,14 +289,70 @@ jobs:
               done
             ' sh {} +
 
-      - name: Inspect kernel and kmod APK paths
+
+      - name: Inspect kernel ABI and kmod build
         if: success()
         run: |
           cd build/istoreos
-          echo "=== Kernel APK ==="
-          find bin -name 'kernel-6.12.*.apk' -print
-          echo "=== kmod APK ==="
-          find bin -name 'kmod-*.apk' -print
+
+          PKGDIR="bin/targets/mediatek/filogic/packages"
+
+          echo "========== 1. KERNEL APK =========="
+          find "$PKGDIR" -maxdepth 1 -name 'kernel-*.apk' -print
+
+          for f in "$PKGDIR"/kernel-6.12.*.apk; do
+            [ -f "$f" ] || continue
+            echo "----- $f"
+            tar -xOf "$f" .PKGINFO | grep -E '^(name|version|depend|provides)=' || true
+            sha256sum "$f"
+          done
+
+          echo
+          echo "========== 2. ALL KMOD APK =========="
+          find bin -name 'kmod-*.apk' -print | sort
+
+          for f in $(find bin -name 'kmod-*.apk' | sort); do
+            echo "----- $f"
+            tar -xOf "$f" .PKGINFO | grep -E '^(name|version|depend|provides)=' || true
+          done
+
+          echo
+          echo "========== 3. KERNEL CONFIG FILES =========="
+          find build_dir -type f \( \
+            -path '*/linux-6.12.112/.config' -o \
+            -path '*/linux-6.12.112/.config.set' -o \
+            -path '*/linux-6.12.112/.config.old' \
+          \) -print
+
+          for f in $(find build_dir -type f \( \
+            -path '*/linux-6.12.112/.config' -o \
+            -path '*/linux-6.12.112/.config.set' -o \
+            -path '*/linux-6.12.112/.config.old' \
+          \)); do
+            echo "----- $f"
+            sha256sum "$f"
+            grep -E '^(CONFIG_(DEBUG_KERNEL|DEBUG_INFO|DEBUG_INFO_REDUCED|DEBUG_INFO_DWARF5|DEBUG_INFO_BTF|BPF|BPF_SYSCALL|BPF_JIT|CGROUP_BPF|FB|FB_DEVICE|FB_TFT|FB_TFT_NV3007|BACKLIGHT_CLASS_DEVICE|BACKLIGHT_PWM|NF_FLOW_TABLE|NF_FLOW_TABLE_INET|NF_FLOW_TABLE_NETLINK|NFT_FLOW_OFFLOAD|NET_SCHED|NET_CLS_ACT|NET_NS|MODVERSIONS)=|# CONFIG_(DEBUG_INFO_REDUCED|DEBUG_INFO_BTF|MODVERSIONS) is not set)' "$f" || true
+          done
+
+          echo
+          echo "========== 4. REQUIRED KMOD SELECTION =========="
+          grep -E '^CONFIG_PACKAGE_kmod-(nft-queue|nfnetlink-queue|sched-bpf|sched-core|veth)' .config || true
+
+          echo
+          echo "========== 5. KERNEL DEFAULTS INJECTION =========="
+          grep -n -E 'CONFIG_(FB|BACKLIGHT|NF_FLOW_TABLE|NFT_FLOW_OFFLOAD|BPF|CGROUP_BPF|NET_SCHED|NET_CLS_ACT|NET_NS|DEBUG_KERNEL|DEBUG_INFO_DWARF5|DEBUG_INFO_BTF)' include/kernel-defaults.mk || true
+
+          echo
+          echo "========== 6. KERNEL ABI BUILD LOG =========="
+          grep -E 'kernel-6\.12\.112|LINUX_VERMAGIC|LINUX_VERSION|LINUX_RELEASE|kernel.*hash|Kernel/Configure|config\.set' /tmp/build.log | tail -100 || true
+
+          echo
+          echo "========== 7. PACKAGE COUNTS =========="
+          echo "Kernel APK count:"
+          find bin -name 'kernel-6.12.*.apk' | wc -l
+          echo "kmod APK count:"
+          find bin -name 'kmod-*.apk' | wc -l
+
           
       - name: Extract build errors (always)
         if: always()
