@@ -16,8 +16,8 @@
 # 不改动 p4 里的内核本体，只替换 /lib/modules 下的模块并补数据库登记。
 
 set -u
-TAG=${TAG:-v25.12.6-e87n-r8}
-REPO=micmtop/istoreos-for-edgepi-e87n
+TAG=${TAG:-v25.12.6-e87n-r1}
+REPO=jingjx/istoreos-for-edgepi-e87n
 MIRRORS="https://ghfast.top/https://github.com https://ghproxy.net/https://github.com https://github.com"
 
 say()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
@@ -47,24 +47,80 @@ if [ -z "$SRC" ]; then
 fi
 
 N=$(ls "$SRC"/*.apk 2>/dev/null | wc -l)
+
 say "包目录 $SRC ：$N 个 apk"
 [ "$N" -gt 0 ] || { warn "目录里没有 .apk"; exit 1; }
 
 say "备份现有模块到 /overlay/backup-modules"
-mkdir -p /overlay/backup-modules
-cp -a "/lib/modules/$(uname -r)" /overlay/backup-modules/ 2>/dev/null
+mkdir -p /overlay/backup-modules || exit 1
+cp -a "/lib/modules/$(uname -r)" /overlay/backup-modules/ || {
+    warn "模块备份失败，停止安装"
+    exit 1
+}
 printf '    已备份 %s\n' "$(du -sh /overlay/backup-modules 2>/dev/null | cut -f1)"
 
 say "整批安装（内核包 + 全部 kmod，依赖自洽）"
-apk add --allow-untrusted --force-overwrite --force-broken-world "$SRC"/*.apk 2>&1 | tail -6
 
-say "清理无法满足的 world 条目"
-for W in $(grep -E '^kmod-' /etc/apk/world 2>/dev/null); do
-	apk list --installed 2>/dev/null | grep -q "^-*${W}-[0-9]" || {
-		sed -i "/^${W}\$/d" /etc/apk/world
-		printf '    移除死依赖: %s\n' "$W"
-	}
-done
+INSTALL_LOG="/tmp/kmod-install.log"
+
+apk add --allow-untrusted --force-overwrite --force-broken-world "$SRC"/*.apk > "$INSTALL_LOG" 2>&1
+APK_RC=$?
+
+tail -6 "$INSTALL_LOG"
+
+if [ "$APK_RC" -ne 0 ]; then
+    echo "错误：kmod 安装失败，停止后续 world 清理"
+    exit "$APK_RC"
+fi
+
+
+
+apk info >/dev/null 2>&1 || {
+    warn "APK 数据库无法正常读取，停止 world 清理"
+    exit 1
+}
+
+echo "清理无法满足的 world 条目"
+
+WORLD="/etc/apk/world"
+WORLD_TMP="/etc/apk/world.clean.tmp"
+WORLD_INPUT="/tmp/world.clean.input"
+
+cp "$WORLD" "$WORLD_INPUT" || exit 1
+: > "$WORLD_TMP" || exit 1
+
+while IFS= read -r LINE || [ -n "$LINE" ]; do
+    PKG="${LINE%%[<>=]*}"
+
+    case "$PKG" in
+        kmod-*)
+            if ! apk info -e "$PKG" >/dev/null 2>&1; then
+                printf '    移除死依赖: %s\n' "$PKG"
+                continue
+            fi
+            ;;
+    esac
+
+    printf '%s\n' "$LINE" >> "$WORLD_TMP" || exit 1
+done < "$WORLD_INPUT"
+
+[ -s "$WORLD_TMP" ] || {
+    warn "world 临时文件为空，保留原文件"
+    rm -f "$WORLD_TMP" "$WORLD_INPUT"
+    exit 1
+}
+
+if ! cmp -s "$WORLD" "$WORLD_TMP"; then
+    chmod "$(stat -c '%a' "$WORLD")" "$WORLD_TMP" || exit 1
+    mv "$WORLD_TMP" "$WORLD" || exit 1
+    echo "world 清理完成"
+else
+    rm -f "$WORLD_TMP"
+    echo "没有需要清理的条目"
+fi
+
+rm -f "$WORLD_INPUT"
+
 
 say "结果"
 printf '    数据库内核: %s\n' "$(apk list --installed 2>/dev/null | sed -n 's/^\(kernel-[^ ]*\).*/\1/p' | head -1)"
