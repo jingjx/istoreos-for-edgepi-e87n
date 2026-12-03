@@ -1,4 +1,5 @@
 #!/bin/sh /etc/rc.common
+# 以下通用固件不需要，全部删除。
 # 局域网垃圾流量防护。解决现场四个实测问题：
 #
 # 1) 【地址冲突】光猫的管理地址也是 192.168.1.1，而且它的 ITV 口通过网线
@@ -23,51 +24,17 @@
 #
 # 注意：这些只能救路由器自身。交换机泛洪和客户端的 ARP 冲突无法在路由器侧
 # 消除，根治要让 IPTV 走独立交换机/独立 VLAN，或把光猫的 LAN IP 改掉。
+#!/bin/sh /etc/rc.common
 
 START=19
 
-LANDEV=eth1
-ONT_MAC=94:e7:ea:64:cd:18
-ISP_GW_MAC=00:86:08:30:00:01
-
 start() {
-	# ---- 野 RA 守卫（bridge 层）----
-	nft delete table bridge raguard 2>/dev/null
-	nft add table bridge raguard 2>/dev/null
-	nft add chain bridge raguard prerouting \
-		'{ type filter hook prerouting priority -300; policy accept; }' 2>/dev/null
-	nft add rule bridge raguard prerouting icmpv6 type nd-router-advert drop 2>/dev/null
-
-	# ---- 入口守卫（netdev ingress，最早的丢弃点）----
-	nft delete table netdev mcguard 2>/dev/null
-	nft add table netdev mcguard 2>/dev/null
-	nft add chain netdev mcguard ingress \
-		"{ type filter hook ingress device \"$LANDEV\" priority -500; policy accept; }" 2>/dev/null
-
-	# 放行局域网发现类组播（投屏、mDNS、UPnP）
-	nft add rule netdev mcguard ingress ip daddr 239.255.255.250 accept 2>/dev/null
-	nft add rule netdev mcguard ingress ip daddr 239.255.255.253 accept 2>/dev/null
-	nft add rule netdev mcguard ingress ip daddr 224.0.0.0/24 accept 2>/dev/null
-
-	# IPTV 直播组播
-	nft add rule netdev mcguard ingress ip daddr 239.0.0.0/8 drop 2>/dev/null
-	nft add rule netdev mcguard ingress ip daddr 232.0.0.0/8 drop 2>/dev/null
-
-	# 运营商内网泄漏（VLAN 43 的 10.x）
-	nft add rule netdev mcguard ingress arp saddr ip 10.0.0.0/8 drop 2>/dev/null
-	nft add rule netdev mcguard ingress ip saddr 10.0.0.0/8 drop 2>/dev/null
-	nft add rule netdev mcguard ingress ether saddr $ISP_GW_MAC drop 2>/dev/null
-
-	# 光猫抢占 192.168.1.1：只丢它的 ARP 和非组播 IPv4，
-	# 保留 IPv6 链路本地（http://[fe80::1]/ 仍可管理光猫）
-	nft add rule netdev mcguard ingress ether saddr $ONT_MAC ether type arp drop 2>/dev/null
-	nft add rule netdev mcguard ingress ether saddr $ONT_MAC ip daddr != 239.0.0.0/8 drop 2>/dev/null
-
-	logger -t raguard "guards installed on $LANDEV (RA / IPTV multicast / ONT leak / ARP conflict)"
+    logger -t raguard "network guards disabled; no filtering rules installed"
 }
 
 stop() {
-	nft delete table bridge raguard 2>/dev/null
-	nft delete table netdev mcguard 2>/dev/null
-	logger -t raguard "guards removed"
+    nft delete table bridge raguard 2>/dev/null
+    nft delete table netdev mcguard 2>/dev/null
+    logger -t raguard "guards removed"
 }
+
