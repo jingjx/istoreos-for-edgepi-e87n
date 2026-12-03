@@ -6,4 +6,4 @@ fork自 micmtop/istoreos-for-edgepi-e87n
 
 
 
-其他功能见原作者吧。
+其他功能见原作者。
